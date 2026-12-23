@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOOR ARENA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#141d35;border-bottom:1px solid #293858}
+h1{margin:0;color:#65d6c4}
+main{max-width:850px;margin:35px auto;padding:18px}
+.card{background:#151f38;border:1px solid #293858;border-radius:15px;padding:22px;margin:18px 0}
+textarea{width:100%;height:120px;background:#0b1020;color:white;border:1px solid #405273;border-radius:10px;padding:15px;font-size:16px}
+button{background:#16a995;color:#071b20;border:0;padding:13px 25px;border-radius:9px;font-size:16px;margin-top:12px}
+small{color:#9baac5}
+</style>
+</head>
+<body>
+<header><h1>NOOR ARENA AI</h1><small>منصة الذكاء الاصطناعي المستقلة</small></header>
+<main>
+<div class="card">
+<h2>مرحباً بك في NOOR ARENA</h2>
+<p>منصة موحدة للتعامل مع نماذج الذكاء الاصطناعي والوكلاء الذكيين.</p>
+</div>
+<div class="card">
+<h2>NOOR AI AGENT</h2>
+<p>اكتب المهمة التي تريد من الوكيل تحليلها:</p>
+<textarea id="task" placeholder="مثلاً: أنشئ موقعاً إلكترونياً لشركة نور بكسل..."></textarea>
+<br><button onclick="plan()">تحليل المهمة</button>
+<div id="result"></div>
+</div>
+<div class="card">
+<h2>NOOR AI BUILDER</h2>
+<p>مساحة إنشاء المشاريع وتطوير المواقع والتطبيقات.</p>
+<small>المعاينة الأولية للواجهة — خدمات الذكاء الاصطناعي الخلفية غير متصلة بعد.</small>
+</div>
+</main>
+<script>
+function plan(){
+let t=document.getElementById('task').value.trim();
+if(!t)return;
+document.getElementById('result').innerHTML=
+'<h3>المهمة المستلمة</h3><p>'+t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><p>هذه معاينة للواجهة فقط. يلزم تشغيل محرك الوكيل للمعالجة الفعلية.</p>';
+}
+</script>
+</body>
+</html>
