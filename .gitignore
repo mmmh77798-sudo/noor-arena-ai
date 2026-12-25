@@ -4,3 +4,5 @@ node_modules
 !.env.example
 workspace/**
 !workspace/.gitkeep
+tsconfig.tsbuildinfo
+.env.local
