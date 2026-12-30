@@ -1,5 +1,8 @@
 import { AgentTask, TaskStatus } from './types';
 
+/** Errors whose messages are safe to return to the client (Arabic). */
+export class UserError extends Error {}
+
 export interface TaskRecord extends AgentTask {
   result?: string;
   updatedAt: string;
@@ -13,12 +16,12 @@ export function updateTaskStatus(
 ): TaskRecord {
   if (task.requiresApproval && !task.approvedAt) {
     if (status === 'running' || status === 'completed') {
-      throw new Error('هذه المهمة تحتاج إلى موافقة قبل التنفيذ.');
+      throw new UserError('هذه المهمة تحتاج إلى موافقة قبل التنفيذ.');
     }
   }
 
   if (task.status === 'completed') {
-    throw new Error('لا يمكن تعديل مهمة مكتملة.');
+    throw new UserError('لا يمكن تعديل مهمة مكتملة.');
   }
 
   return {
@@ -31,11 +34,11 @@ export function updateTaskStatus(
 
 export function approveTask(task: TaskRecord): TaskRecord {
   if (!task.requiresApproval) {
-    throw new Error('هذه المهمة لا تتطلب موافقة.');
+    throw new UserError('هذه المهمة لا تتطلب موافقة.');
   }
 
   if (task.status !== 'pending' && task.status !== 'awaiting_approval') {
-    throw new Error('لا يمكن الموافقة على المهمة في حالتها الحالية.');
+    throw new UserError('لا يمكن الموافقة على المهمة في حالتها الحالية.');
   }
 
   return {

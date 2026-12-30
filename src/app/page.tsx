@@ -166,7 +166,7 @@ export default function Home() {
           <h1>NOOR ARENA AI</h1>
           <p>منصة الذكاء الاصطناعي وبناء المشاريع</p>
         </div>
-        <span className="version">v0.8.0</span>
+        <span className="version">{`v${process.env.NEXT_PUBLIC_APP_VERSION ?? '0.8.0'}`}</span>
       </header>
 
       <section className="hero">
@@ -207,7 +207,7 @@ export default function Home() {
               <span className="eyebrow">NOOR AGENT SYSTEM</span>
               <h2>لوحة إدارة الوكلاء</h2>
             </div>
-            <span className="version">v0.8.0</span>
+            <span className="version">{`v${process.env.NEXT_PUBLIC_APP_VERSION ?? '0.8.0'}`}</span>
           </div>
 
           <article className="result">
