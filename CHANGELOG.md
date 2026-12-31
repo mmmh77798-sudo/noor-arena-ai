@@ -2,6 +2,19 @@
 
 كل التغييرات الجوهرية في هذا المشروع موثقة هنا. التنسيق: [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/).
 
+## [Unreleased] — 2026-12-31 · المرحلة 02-B · المهمة 1 — AI PROVIDER ENGINE
+
+### أُضيفت
+- `src/lib/ai/`: محرك مركزي للاتصال بمزوّدي الذكاء — `provider.ts` (OpenAI-compatible + واجهة `AiProvider` للتوسعة عبر `getAiProvider()`), `config.ts` (تحقق البيئة مع حدود ونطاقات آمنة), `errors.ts` (شجرة أخطاء برسائل عربية آمنة), `types.ts` (العقود).
+- مهلة قابلة للضبط (`AI_TIMEOUT_MS`)، وحدان للمدخلات والمخرجات (`AI_MAX_INPUT_CHARS`, `AI_MAX_OUTPUT_CHARS` مع اقتطاع موسوم `truncated`).
+- تسجيل تشغيل JSON من دون أسرار أو محتوى رسائل؛ التحقق الصارم من payload المزوّد قبل استهلاكه.
+- `docs/ai-provider-engine.md`: التوثيق الكامل للمحرك وتوسيعه.
+- اختبارات: 21 اختباراً للمحرك + 3 اختبارات تكامل لمسار البناء (401→502 دون حفظ مشروع، مهلة→502، حقول provider/model/truncated). الإجمالي الآن: **90/90**.
+
+### عُدلت
+- `api/builder` يعمل عبر المحرك المركزي (سلوك الرد كما هو + حقول `provider`/`model`/`truncated` إضافية).
+- `.env.example`: المتغيرات الاختيارية الجديدة (معطلة بالتعليق).
+
 ## [0.8.0] — 2026-12-31 · المرحلة 02-A — Source Recovery & Baseline
 
 ### مستعادة
