@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createProjectPlan } from '@/lib/agents/orchestrator';
 import { saveProject } from '@/lib/agents/store';
+import { chatCompletion } from '@/lib/ai/provider';
+import { isAiConfigured } from '@/lib/ai/config';
+import { AiError } from '@/lib/ai/errors';
 import {
-  aiProviderErrorResponse,
   internalErrorResponse,
   invalidJsonResponse,
   isBodyTooLarge,
@@ -13,6 +15,8 @@ export const runtime = 'nodejs';
 
 // Prompts are capped at 4,000 characters, so the raw body limit is generous.
 const MAX_BODY_BYTES = 32_768;
+const SYSTEM_PROMPT =
+  'أنت مهندس برمجيات ومحلل منتجات. أجب بالعربية بخطة منظمة وقابلة للتنفيذ. لا تدّع تنفيذ أي شيء. اذكر الصفحات والمكونات والبيانات والمخاطر ومعايير القبول.';
 
 export async function POST(req: NextRequest) {
   if (isBodyTooLarge(req, MAX_BODY_BYTES)) {
@@ -54,12 +58,8 @@ export async function POST(req: NextRequest) {
     return internalErrorResponse('builder:createPlan', error);
   }
 
-  const baseUrl = process.env.AI_BASE_URL;
-  const apiKey = process.env.AI_API_KEY;
-  const model = process.env.AI_MODEL;
-
   // Local mode: no AI provider configured — plan locally and persist.
-  if (!baseUrl || !apiKey || !model) {
+  if (!isAiConfigured()) {
     const project = saveProject(projectPlan);
 
     return NextResponse.json({
@@ -76,66 +76,36 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // AI mode: call the provider first and persist only on success,
-  // so a failed request never leaves an orphan project behind.
-  let response: Response;
+  // AI mode: the provider is called through the central AI engine.
+  // Persist only on success — a failed request never leaves an orphan project.
   try {
-    response = await fetch(
-      `${baseUrl.replace(/\/+$/, '')}/chat/completions`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.2,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'أنت مهندس برمجيات ومحلل منتجات. أجب بالعربية بخطة منظمة وقابلة للتنفيذ. لا تدّع تنفيذ أي شيء. اذكر الصفحات والمكونات والبيانات والمخاطر ومعايير القبول.'
-            },
-            { role: 'user', content: objective }
-          ]
-        }),
-        signal: AbortSignal.timeout(30000)
-      }
-    );
+    const completion = await chatCompletion({
+      temperature: 0.2,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: objective }
+      ]
+    });
+
+    const project = saveProject(projectPlan);
+
+    return NextResponse.json({
+      mode: 'ai-plan',
+      project,
+      result: completion.content,
+      provider: completion.provider,
+      model: completion.model,
+      truncated: completion.truncated
+    });
   } catch (error) {
-    return aiProviderErrorResponse(error);
+    if (error instanceof AiError) {
+      // userMessage is Arabic and safe to display; details stay server-side.
+      return NextResponse.json(
+        { error: error.userMessage },
+        { status: 502 }
+      );
+    }
+
+    return internalErrorResponse('builder:ai', error);
   }
-
-  if (!response.ok) {
-    console.error(`[builder] AI provider responded with HTTP ${response.status}`);
-    return aiProviderErrorResponse();
-  }
-
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch (error) {
-    return aiProviderErrorResponse(error);
-  }
-
-  const content =
-    typeof data === 'object' &&
-    data !== null &&
-    Array.isArray((data as Record<string, unknown>).choices)
-      ? (((data as Record<string, unknown>).choices as Record<string, unknown>[])[0]
-          ?.message as Record<string, unknown> | undefined)?.content
-      : undefined;
-
-  if (typeof content !== 'string' || !content.trim()) {
-    return aiProviderErrorResponse();
-  }
-
-  const project = saveProject(projectPlan);
-
-  return NextResponse.json({
-    mode: 'ai-plan',
-    project,
-    result: content
-  });
 }
